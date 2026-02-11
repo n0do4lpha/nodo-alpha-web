@@ -98,6 +98,7 @@ export const en = {
     // Success
     'diagnosis.success.title': 'Request Received!',
     'diagnosis.success.desc': 'Thank you. We have received your diagnosis correctly. We will analyze your case and contact you very soon.',
+    'diagnosis.error': 'There was an error submitting the form. Please try again.',
 
     // Options (Sectors & Problems)
     'opt.sector.health': 'Clinic / Health',

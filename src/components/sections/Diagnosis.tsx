@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2 } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
+import { es } from '../../locales/es';
 import TextReveal from '../ui/TextReveal';
 
 /**
@@ -35,7 +36,7 @@ const Diagnosis = () => {
         { id: 2, title: t('diagnosis.step2.title') }
     ];
 
-    const sectors = [
+    const sectors: (keyof typeof es)[] = [
         'opt.sector.health',
         'opt.sector.beauty',
         'opt.sector.restaurant',
@@ -46,7 +47,7 @@ const Diagnosis = () => {
         'opt.sector.other'
     ];
 
-    const problems = [
+    const problems: (keyof typeof es)[] = [
         'opt.prob.leads',
         'opt.prob.response',
         'opt.prob.tasks',
@@ -350,6 +351,13 @@ const Diagnosis = () => {
                                     {step === 2 && renderStep2()}
                                 </motion.div>
                             </AnimatePresence>
+
+                            {/* Error Message */}
+                            {submitError && (
+                                <div className="text-red-500 text-xs text-center mb-4 font-mono">
+                                    {submitError}
+                                </div>
+                            )}
 
                             {/* Footer Buttons */}
                             <div className="flex justify-between items-center mt-8 pt-6 border-t border-border">

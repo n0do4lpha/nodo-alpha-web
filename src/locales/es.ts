@@ -98,6 +98,7 @@ export const es = {
     // Success
     'diagnosis.success.title': '¡Solicitud Recibida!',
     'diagnosis.success.desc': 'Gracias. Hemos recibido tu diagnóstico correctamente. Analizaremos tu caso y te contactaremos muy pronto.',
+    'diagnosis.error': 'Hubo un error al enviar el formulario. Por favor, inténtalo de nuevo.',
 
     // Options (Sectors & Problems)
     'opt.sector.health': 'Clínica / Salud',
