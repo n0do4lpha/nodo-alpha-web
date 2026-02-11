@@ -1,0 +1,764 @@
+{
+  "name": "Nodo Alpha - AI Agent (Atomic) - V21 Single Execution Guard",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nodo-alpha-ai",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook (Form)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        14224,
+        -1008
+      ],
+      "webhookId": "nodo-alpha-ai",
+      "id": "880fad3e-ec11-45f0-9a2e-263362d41dc5"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nodo-alpha-ai-confirm",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook (Do Regenerate)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        14224,
+        -608
+      ],
+      "webhookId": "nodo-alpha-ai-confirm",
+      "id": "df57ea3a-011e-4890-8a97-33acd3d7bf82"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "nombre",
+              "name": "nombre",
+              "value": "={{ typeof $json.body === 'string' ? JSON.parse($json.body).nombre : $json.body.nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "email",
+              "name": "email",
+              "value": "={{ typeof $json.body === 'string' ? JSON.parse($json.body).email : $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "sector",
+              "name": "sector",
+              "value": "={{ typeof $json.body === 'string' ? JSON.parse($json.body).sector : $json.body.sector }}",
+              "type": "string"
+            },
+            {
+              "id": "web",
+              "name": "web",
+              "value": "={{ typeof $json.body === 'string' ? JSON.parse($json.body).web : $json.body.web }}",
+              "type": "string"
+            },
+            {
+              "id": "url_web",
+              "name": "url_web",
+              "value": "={{ typeof $json.body === 'string' ? JSON.parse($json.body).url_web : $json.body.url_web }}",
+              "type": "string"
+            },
+            {
+              "id": "problema",
+              "name": "problema",
+              "value": "={{ typeof $json.body === 'string' ? JSON.parse($json.body).problema : $json.body.problema }}",
+              "type": "string"
+            },
+            {
+              "id": "is_retry",
+              "name": "is_retry",
+              "value": "={{ false }}",
+              "type": "boolean"
+            },
+            {
+              "id": "idioma",
+              "name": "idioma",
+              "value": "={{ typeof $json.body === 'string' ? JSON.parse($json.body).idioma : $json.body.idioma }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Extract Data (Form)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        14448,
+        -1008
+      ],
+      "id": "be68300f-429b-488e-993e-96da1ae29726"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "nombre",
+              "name": "nombre",
+              "value": "={{ $json.body.nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "email",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "sector",
+              "name": "sector",
+              "value": "={{ $json.body.sector }}",
+              "type": "string"
+            },
+            {
+              "id": "web",
+              "name": "web",
+              "value": "={{ $json.body.web }}",
+              "type": "string"
+            },
+            {
+              "id": "url_web",
+              "name": "url_web",
+              "value": "={{ $json.body.url_web }}",
+              "type": "string"
+            },
+            {
+              "id": "problema",
+              "name": "problema",
+              "value": "={{ $json.body.problema }}",
+              "type": "string"
+            },
+            {
+              "id": "is_retry",
+              "name": "is_retry",
+              "value": "={{ true }}",
+              "type": "boolean"
+            },
+            {
+              "id": "idioma",
+              "name": "idioma",
+              "value": "={{ $json.body.idioma }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Extract Data (Retry)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        14448,
+        -608
+      ],
+      "id": "1736a7ec-11fa-4d02-92dc-d054a501b092"
+    },
+    {
+      "parameters": {},
+      "name": "Unify Data",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        14704,
+        -816
+      ],
+      "mode": "append",
+      "id": "9bc3f4f8-b245-4366-a144-e4e6b2624444"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url_web }}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "name": "Scrape Web",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        15104,
+        -928
+      ],
+      "id": "0ab33cac-cb75-4010-a974-27311434b019",
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Smart Web Parser V21 (Language Detection)\nconst html = $input.first().json.data || '';\nlet cleanText = '';\nif (html && typeof html === 'string') {\n   cleanText = html.replace(/<script[^>]*>[\\s\\S]*?<\\/script>/gi, '')\n                   .replace(/<style[^>]*>[\\s\\S]*?<\\/style>/gi, '')\n                   .replace(/<[^>]+>/g, ' ')\n                   .replace(/\\s+/g, ' ')\n                   .trim()\n                   .slice(0, 2000);\n}\n\nconst inputData = $input.first().json;\n\n// Language Detection Heuristic\nconst textToAnalyze = (inputData.problema || '') + ' ' + (inputData.sector || '') + ' ' + cleanText;\nconst isEnglish = /\\b(the|and|for|with|this|business|growth|marketing|sales|help|need|company)\\b/i.test(textToAnalyze);\nconst lang = isEnglish ? 'en' : 'es';\n\n// Merge original input data with new web_content & detected_language\nreturn { json: { ...inputData, web_content: cleanText || 'NO DISPONIBLE', detected_language: lang } };"
+      },
+      "name": "Process Web Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        15264,
+        -928
+      ],
+      "id": "eeebf20b-7244-45d1-b78e-364f60f9f5b6"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        15632,
+        -528
+      ],
+      "id": "b73be42a-eebe-4d3e-a190-8b36a25bf23b",
+      "credentials": {
+        "groqApi": {
+          "id": "ide3LkPs68ATlAZB",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "text": "={{ (($json.idioma || $('Unify Data').item.json.idioma) === 'en') ? 'You are the Lead Strategist at Nodo Alpha. CLIENT DATA -> Name: ' + ($json.nombre || $('Unify Data').item.json.nombre) + '. Sector: ' + ($json.sector || $('Unify Data').item.json.sector) + '. Problem: ' + ($json.problema || $('Unify Data').item.json.problema) + '. WEB CONTENT: ' + ($json.web_content || 'NOT AVAILABLE') + '. TASK: Generate HTML sales email. RULES: 1. PERSONALIZED Greeting. 2. Paragraph 1: Mention something specific from their web if content exists. If not, ignore. 3. AI Solution (Automation/Agents). 4. Closing + Meeting. 5. CALENDLY: <a href=\"https://calendly.com/n0do-4lpha/30min\" style=\"font-weight:bold; text-decoration:underline;\">Schedule a 15-min meeting</a>. 6. Signature: Nodo Alpha Team. CRITICAL: Output must be in ENGLISH even if the WEB CONTENT provided is in Spanish.' : 'Eres el Lead Strategist de Nodo Alpha. DATOS DEL CLIENTE -> Nombre: ' + ($json.nombre || $('Unify Data').item.json.nombre) + '. Sector: ' + ($json.sector || $('Unify Data').item.json.sector) + '. Problema: ' + ($json.problema || $('Unify Data').item.json.problema) + '. CONTENIDO WEB: ' + ($json.web_content || 'NO DISPONIBLE') + '. TAREA: Generar email de ventas HTML. REGLAS: 1. Saludo PERSONALIZADO. 2. Párrafo 1: Menciona algo específico de su web (si existe). 3. Solución IA. 4. Cierre + Reunión. 5. CALENDLY: <a href=\"https://calendly.com/n0do-4lpha/30min\" style=\"font-weight:bold; text-decoration:underline;\">Agendar reunión de 15 min</a>. 6. Firma: Equipo Nodo Alpha.' }}",
+        "options": {
+          "systemMessage": "You are a specialized email writer. You output strictly HTML body content directly. No JSON. No conversation. CRITICAL: You must write the email strictly in the language requested in the main prompt (English or Spanish), regardless of the language of the input data."
+        }
+      },
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1,
+      "position": [
+        15616,
+        -800
+      ],
+      "id": "18769f3b-b670-4c82-8302-8536a697397f"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Cleaner V22 (Explicit Language Field)\nlet content = $input.first().json.output;\ncontent = content.replace(/```html/g, '').replace(/```/g, '').trim();\ncontent = content.replace(/\\n/g, '<br>');\n\n// Try to get data from current item\nlet activeItem = $input.first().json;\nconst fallbackItem = $('Unify Data').first().json;\n\nconst nombre = activeItem.nombre || fallbackItem.nombre || 'Nodo Alpha';\nconst email = activeItem.email || fallbackItem.email || 'marcoancegu50@gmail.com'; \nconst sector = activeItem.sector || fallbackItem.sector;\nconst web = activeItem.web || fallbackItem.web;\nconst url_web = activeItem.url_web || fallbackItem.url_web;\nconst problema = activeItem.problema || fallbackItem.problema;\nconst isRetry = activeItem.is_retry !== undefined ? activeItem.is_retry : fallbackItem.is_retry;\n\n// Use explicit 'idioma' field from input (like in Final Workflow)\nconst idioma = activeItem.idioma || fallbackItem.idioma || 'es';\nconst isEnglish = (idioma === 'en');\n\nlet subjectPrefix;\nif (isEnglish) {\n  subjectPrefix = isRetry ? \"Re: Revised Proposal - \" : \"Digital Proposal - \";\n} else {\n  subjectPrefix = isRetry ? \"Re: Propuesta Revisada - \" : \"Propuesta Digital - \";\n}\n\nconst finalSubject = subjectPrefix + nombre;\n\n// Construct Approval Link\nconst baseUrlApprove = \"https://n8n.srv1263947.hstgr.cloud/webhook/nodo-alpha-ai-approve\";\nconst approvalLink = `${baseUrlApprove}?email=${encodeURIComponent(email)}&subject=${encodeURIComponent(finalSubject)}&body=${encodeURIComponent(content)}`;\n\n// Construct Retry Link\nconst baseUrlRetry = \"https://n8n.srv1263947.hstgr.cloud/webhook/nodo-alpha-ai-retry\";\nconst retryLink = `${baseUrlRetry}?nombre=${encodeURIComponent(nombre)}&email=${encodeURIComponent(email)}&sector=${encodeURIComponent(sector)}&web=${encodeURIComponent(web)}&url_web=${encodeURIComponent(url_web)}&problema=${encodeURIComponent(problema)}&idioma=${encodeURIComponent(idioma)}`;\n\nreturn { \n  json: { \n    nombre, email, sector, web, url_web, problema, is_retry: isRetry, idioma,\n    email_draft: content,\n    subject: finalSubject,\n    approval_link: approvalLink,\n    retry_link: retryLink\n  } \n};"
+      },
+      "name": "Clean Output (Code)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        16080,
+        -800
+      ],
+      "id": "6233c5d8-4b95-427d-bfe5-0177de7c0b35"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "subject": "={{ $json.idioma === 'en' ? '🧠 AI Draft V22 Merge (EN)' : '🧠 AI Draft V22 Merge (ES)' }}",
+        "includeHtml": true,
+        "htmlMessage": "=<!DOCTYPE html><html><body style=\"font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; background-color:#f4f4f4; margin:0; padding:40px;\"><div style=\"max-width:600px; margin:0 auto; background-color:#ffffff; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,0.05); overflow:hidden;\"><div style=\"background-color:#111; padding:20px 30px; color:#fff; font-size:14px; letter-spacing:1px; font-weight:bold;\">{{ $json.idioma === 'en' ? 'AUTOMATIC DRAFT (V22)' : 'BORRADOR AUTOMÁTICO (V22)' }}</div><div style=\"padding:30px; color:#333; line-height:1.6;\"><h3 style=\"margin-top:0; font-size:18px;\">{{ $json.idioma === 'en' ? 'Subject:' : 'Asunto:' }} {{ $json.subject }}</h3><div style=\"background-color:#fafafa; border-left:4px solid #000; padding:20px; font-size:15px; color:#444;\">{{ $json.email_draft }}</div><br><div style=\"text-align:center;\"><a href=\"{{ $json.approval_link }}\" style=\"background-color:#000; color:#fff; padding:14px 28px; text-decoration:none; border-radius:6px; font-weight:bold; display:inline-block; font-size:14px; margin-right:10px;\">✅ {{ $json.idioma === 'en' ? 'APPROVE' : 'APROBAR' }}</a><a href=\"{{ $json.retry_link }}\" style=\"background-color:#fff; color:#c00; border:1px solid #c00; padding:13px 27px; text-decoration:none; border-radius:6px; font-weight:bold; display:inline-block; font-size:14px;\">❌ {{ $json.idioma === 'en' ? 'DENY (Regenerate)' : 'DENEGAR (Regenerar)' }}</a></div></div></div></body></html>",
+        "message": "=",
+        "toList": [
+          "marcoancegu50@gmail.com"
+        ],
+        "additionalFields": {}
+      },
+      "name": "Gmail Admin (Draft)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 1,
+      "position": [
+        16304,
+        -800
+      ],
+      "id": "0fc12932-50a3-49b4-b5f0-54fc30b68f71",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3eIvz5wFO7kZsBge",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"success\": true}",
+        "options": {}
+      },
+      "name": "Respond Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        16528,
+        -896
+      ],
+      "id": "3ce4a0a1-2b71-4b94-a350-644d1cb84591"
+    },
+    {
+      "parameters": {
+        "path": "nodo-alpha-ai-retry",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook (Retry Page)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        14224,
+        -816
+      ],
+      "webhookId": "nodo-alpha-ai-retry",
+      "id": "8ca5a219-0d4f-4a04-ba02-b9a802844d34"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ '<!DOCTYPE html><html><body style=\"background:#f4f4f4; display:flex; justify-content:center; align-items:center; height:100vh; font-family:sans-serif;\"><div style=\"background:white; padding:40px; border-radius:10px; text-align:center; box-shadow:0 10px 25px rgba(0,0,0,0.1); max-width:400px;\"><h2 style=\"color:#333; margin-top:0;\">⚠️ Confirmar Acción (' + ($json.query.idioma || 'es') + ')</h2><p style=\"color:#666;\">' + ($json.query.idioma === 'en' ? 'Are you sure you want to discard the current draft and generate a new one?' : '¿Estás seguro de que quieres descartar el borrador actual y generar uno nuevo?') + '</p><form action=\"https://n8n.srv1263947.hstgr.cloud/webhook/nodo-alpha-ai-confirm\" method=\"POST\"><input type=\"hidden\" name=\"nombre\" value=\"' + $json.query.nombre + '\"><input type=\"hidden\" name=\"email\" value=\"' + $json.query.email + '\"><input type=\"hidden\" name=\"sector\" value=\"' + $json.query.sector + '\"><input type=\"hidden\" name=\"web\" value=\"' + $json.query.web + '\"><input type=\"hidden\" name=\"url_web\" value=\"' + $json.query.url_web + '\"><input type=\"hidden\" name=\"problema\" value=\"' + $json.query.problema + '\"><input type=\"hidden\" name=\"idioma\" value=\"' + $json.query.idioma + '\"><button type=\"submit\" style=\"margin-top:20px; padding:12px 24px; border:none; background:#d32f2f; color:white; border-radius:6px; cursor:pointer; font-weight:bold; font-size:16px;\">' + ($json.query.idioma === 'en' ? 'Yes, Regenerate' : 'Sí, Regenerar') + '</button></form></div></body></html>' }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html"
+              }
+            ]
+          }
+        }
+      },
+      "name": "Serve Confirm Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        14448,
+        -816
+      ],
+      "id": "6286b6fa-b680-46c1-851c-57eeaa73b130"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!DOCTYPE html><html><body style=\"background:#f4f4f4; display:flex; justify-content:center; align-items:center; height:100vh; font-family:sans-serif;\"><div style=\"background:white; padding:40px; border-radius:10px; text-align:center; box-shadow:0 10px 25px rgba(0,0,0,0.1);\"><h1 style=\"color:#333;\">♻️ Trabajando...</h1><p style=\"color:#666;\">Tu nuevo borrador llegará en unos segundos.</p><button onclick=\"window.close()\" style=\"margin-top:20px; padding:10px 20px; border:none; background:#000; color:white; border-radius:5px; cursor:pointer;\">Cerrar</button></div></body></html>",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html"
+              }
+            ]
+          }
+        }
+      },
+      "name": "Confirm & Close",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        14448,
+        -400
+      ],
+      "id": "2b33becd-3a7c-4bbe-a9d2-16d266418fa8"
+    },
+    {
+      "parameters": {
+        "path": "nodo-alpha-ai-approve",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook (Approve)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        14224,
+        -208
+      ],
+      "webhookId": "nodo-alpha-ai-approve",
+      "id": "56cb8700-cb87-4644-8339-7cd202cf7582"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ '<!DOCTYPE html><html><body style=\"background:#f4f4f4; display:flex; justify-content:center; align-items:center; height:100vh; font-family:sans-serif;\"><div style=\"background:white; padding:40px; border-radius:10px; text-align:center; box-shadow:0 10px 25px rgba(0,0,0,0.1); max-width:500px;\"><h2 style=\"color:#333; margin-top:0;\">🚀 ' + ($json.query.subject.includes('(EN)') ? 'Confirm Send' : 'Confirmar Envío') + '</h2><p style=\"color:#666;\">' + ($json.query.subject.includes('(EN)') ? 'You are about to send the proposal to the client. Proceed?' : 'Estás a punto de enviar la propuesta al cliente. ¿Proceder?') + '</p><form action=\"https://n8n.srv1263947.hstgr.cloud/webhook/nodo-alpha-ai-final-send\" method=\"POST\"><input type=\"hidden\" name=\"email\" value=\"' + $json.query.email + '\"><input type=\"hidden\" name=\"subject\" value=\"' + $json.query.subject.replace(/\"/g, '&quot;') + '\"><input type=\"hidden\" name=\"body\" value=\"' + $json.query.body.replace(/\"/g, '&quot;') + '\"><button type=\"submit\" style=\"margin-top:20px; padding:12px 24px; border:none; background:#000; color:white; border-radius:6px; cursor:pointer; font-weight:bold; font-size:16px;\">' + ($json.query.subject.includes('(EN)') ? 'Yes, Send Email' : 'Sí, Enviar Correo') + '</button></form></div></body></html>' }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html"
+              }
+            ]
+          }
+        }
+      },
+      "name": "Serve Approval Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        14464,
+        -208
+      ],
+      "id": "e98e83b1-471f-4029-b472-35805565551c"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nodo-alpha-ai-final-send",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook (Final Send Trigger)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        14464,
+        80
+      ],
+      "webhookId": "nodo-alpha-ai-final-send",
+      "id": "d135d97f-8e41-4518-9710-1286c4293821"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "subject": "={{ $json.body.subject || 'Propuesta - Nodo Alpha' }}",
+        "includeHtml": true,
+        "htmlMessage": "=<!DOCTYPE html><html><body style=\"margin:0; padding:0; background-color:#f9f9f9; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;\"><div style=\"width:100%; padding:40px 0;\"><div style=\"max-width:600px; margin:0 auto; background-color:#ffffff; border:1px solid #eeeeee; border-radius:8px; overflow:hidden;\"><!-- Header --><div style=\"padding:30px 40px; border-bottom:1px solid #f0f0f0; text-align:left;\"><span style=\"font-size:20px; font-weight:700; color:#000000; letter-spacing:-0.5px;\">Nodo Alpha</span></div><!-- Content --><div style=\"padding:40px; color:#333333; font-size:16px; line-height:1.6;\">{{ $json.body.body }}</div><!-- Footer --><div style=\"background-color:#fafafa; padding:20px 40px; font-size:12px; color:#999999; text-align:center; border-top:1px solid #f0f0f0;\">&copy; 2024 Nodo Alpha. All rights reserved.</div></div></div></body></html>",
+        "message": "=",
+        "toList": [
+          "={{ $json.body.email }}"
+        ],
+        "additionalFields": {}
+      },
+      "name": "Gmail (Final Send)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 1,
+      "position": [
+        14704,
+        80
+      ],
+      "id": "f0fc8232-83ea-4ac8-8a69-276081ebafc4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3eIvz5wFO7kZsBge",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "Email aprobado y enviado al cliente.",
+        "options": {}
+      },
+      "name": "Respond Approval",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        14944,
+        80
+      ],
+      "id": "84ec683f-468f-401e-a484-ca548b5ab8a4"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.web }}",
+                    "rightValue": "Sí",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "8f5b35a6-97cf-4d2a-82d1-abe7e71e22d2"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0eedb548-2b3f-416e-bae8-df7fbf28235e",
+                    "leftValue": "={{ $json.web }}",
+                    "rightValue": "Yes",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7da54a2e-2b74-4b7a-b9cc-8a2cdc4a9b8c",
+                    "leftValue": "={{ $json.web }}",
+                    "rightValue": "No",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        14896,
+        -816
+      ],
+      "id": "2e0b1c69-abcd-41eb-b193-033602106e7e",
+      "name": "Switch"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook (Form)": {
+      "main": [
+        [
+          {
+            "node": "Extract Data (Form)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook (Retry Page)": {
+      "main": [
+        [
+          {
+            "node": "Serve Confirm Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook (Do Regenerate)": {
+      "main": [
+        [
+          {
+            "node": "Extract Data (Retry)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Confirm & Close",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Data (Form)": {
+      "main": [
+        [
+          {
+            "node": "Unify Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Data (Retry)": {
+      "main": [
+        [
+          {
+            "node": "Unify Data",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Unify Data": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Web": {
+      "main": [
+        [
+          {
+            "node": "Process Web Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Web Text": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Clean Output (Code)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Output (Code)": {
+      "main": [
+        [
+          {
+            "node": "Gmail Admin (Draft)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Admin (Draft)": {
+      "main": [
+        [
+          {
+            "node": "Respond Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook (Approve)": {
+      "main": [
+        [
+          {
+            "node": "Serve Approval Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook (Final Send Trigger)": {
+      "main": [
+        [
+          {
+            "node": "Gmail (Final Send)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail (Final Send)": {
+      "main": [
+        [
+          {
+            "node": "Respond Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Scrape Web",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Scrape Web",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "415c0141-6889-4060-8fff-6de67486f274",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f0390a7ade67a4e6786b71f2083344b53f9691bf93900b9e132fd4d51179dfca"
+  },
+  "id": "KXYngyZVZZ3xLcJQ",
+  "tags": []
+}

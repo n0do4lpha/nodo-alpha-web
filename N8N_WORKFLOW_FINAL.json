@@ -1,0 +1,313 @@
+{
+    "name": "Sistema Lead - Nodo Alpha (FINAL v7 - STABLE)",
+    "nodes": [
+        {
+            "parameters": {
+                "httpMethod": "POST",
+                "path": "nodo-alpha-final",
+                "responseMode": "responseNode",
+                "options": {}
+            },
+            "name": "Webhook",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 1,
+            "position": [
+                220,
+                300
+            ],
+            "webhookId": "nodo-alpha-final"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "aaa",
+                            "name": "timestamp",
+                            "value": "={{ typeof $json.body === 'string' ? JSON.parse($json.body).timestamp : $json.body.timestamp }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "bbb",
+                            "name": "nombre",
+                            "value": "={{ typeof $json.body === 'string' ? JSON.parse($json.body).nombre : $json.body.nombre }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "ccc",
+                            "name": "email",
+                            "value": "={{ typeof $json.body === 'string' ? JSON.parse($json.body).email : $json.body.email }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "ddd",
+                            "name": "telefono",
+                            "value": "={{ typeof $json.body === 'string' ? JSON.parse($json.body).telefono : $json.body.telefono }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "eee",
+                            "name": "sector",
+                            "value": "={{ typeof $json.body === 'string' ? JSON.parse($json.body).sector : $json.body.sector }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "fff",
+                            "name": "web",
+                            "value": "={{ typeof $json.body === 'string' ? JSON.parse($json.body).web : $json.body.web }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "ggg",
+                            "name": "url_web",
+                            "value": "={{ typeof $json.body === 'string' ? JSON.parse($json.body).url_web : $json.body.url_web }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "hhh",
+                            "name": "problema",
+                            "value": "={{ typeof $json.body === 'string' ? JSON.parse($json.body).problema : $json.body.problema }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "iii",
+                            "name": "idioma",
+                            "value": "={{ typeof $json.body === 'string' ? JSON.parse($json.body).idioma : $json.body.idioma }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "name": "Extract Full Data",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                460,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "operation": "append",
+                "sheetId": "1nhr7FESzfMEyiUv3WZtokVQbkAFzBc7uEM_ugaMTizI",
+                "range": "A:I",
+                "options": {}
+            },
+            "name": "Google Sheets",
+            "type": "n8n-nodes-base.googleSheets",
+            "typeVersion": 1,
+            "position": [
+                680,
+                300
+            ],
+            "credentials": {
+                "googleApi": {
+                    "id": "YOUR_GOOGLE_CRED_ID",
+                    "name": "Google Service Account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "resource": "message",
+                "subject": "🚀 Nuevo Lead Completo - Nodo Alpha",
+                "message": "<!DOCTYPE html><html><head><style>body{margin:0;padding:0;background-color:#f4f4f4;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}.container{max-width:600px;margin:20px auto;background-color:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.1)}.header{background-color:#111111;color:#ffffff;padding:20px;text-align:center}.header h2{margin:0;font-size:20px;letter-spacing:1px}.content{padding:30px}.lead-card{background-color:#f9f9f9;border-left:4px solid #000;padding:20px;margin-bottom:20px}.section-title{font-size:14px;color:#111;font-weight:bold;margin-top:15px;margin-bottom:10px;border-bottom:1px solid #ddd;padding-bottom:5px}.label{font-size:11px;color:#888;text-transform:uppercase;margin-bottom:2px;font-weight:bold}.value{font-size:15px;color:#333;margin-bottom:12px;font-family:'Courier New',Courier,monospace}.value.highlight{font-size:18px;font-weight:bold;color:#111}.footer{background-color:#eee;padding:10px;text-align:center;font-size:11px;color:#666}</style></head><body><div class=\"container\"><div class=\"header\"><h2>🚀 NUEVO CLIENTE POTENCIAL</h2></div><div class=\"content\"><div class=\"lead-card\"><div class=\"section-title\">CONTACTO</div><div class=\"label\">Nombre</div><div class=\"value highlight\">{{ $json.nombre }}</div><div class=\"label\">Email</div><div class=\"value\">{{ $json.email }}</div><div class=\"label\">Teléfono</div><div class=\"value\">{{ $json.telefono }}</div><div class=\"section-title\">NEGOCIO</div><div class=\"label\">Sector</div><div class=\"value\">{{ $json.sector }}</div><div class=\"label\">¿Tiene Web? / URL</div><div class=\"value\">{{ $json.web }} {{ $json.web === 'Sí' ? (' (' + $json.url_web + ')') : '' }}</div><div class=\"section-title\">NECESIDAD</div><div class=\"label\">Principal Problema</div><div class=\"value\">{{ $json.problema }}</div><div class=\"section-title\">DETALLES TÉCNICOS</div><div class=\"label\">Idioma / Fecha</div><div class=\"value\">{{ $json.idioma }} / {{ $json.timestamp }}</div></div><p style=\"text-align:center;color:#666;font-size:13px;\">Datos guardados en Google Sheets.</p></div><div class=\"footer\">Sistema de Automatización Nodo Alpha</div></div></body></html>",
+                "toEmail": "marcoancegu50@gmail.com",
+                "html": true
+            },
+            "name": "Gmail Admin (Full HTML)",
+            "type": "n8n-nodes-base.gmail",
+            "typeVersion": 1,
+            "position": [
+                900,
+                200
+            ],
+            "credentials": {
+                "gmailOAuth2": {
+                    "id": "YOUR_GMAIL_CRED_ID",
+                    "name": "Gmail Account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "dataType": "string",
+                "value1": "={{ $json.idioma }}",
+                "rules": {
+                    "rules": [
+                        {
+                            "value2": "es",
+                            "output": 0
+                        },
+                        {
+                            "value2": "en",
+                            "output": 1
+                        }
+                    ]
+                },
+                "fallbackOutput": 0
+            },
+            "name": "Switch Language",
+            "type": "n8n-nodes-base.switch",
+            "typeVersion": 1,
+            "position": [
+                900,
+                450
+            ]
+        },
+        {
+            "parameters": {
+                "resource": "message",
+                "subject": "Confirmación - Nodo Alpha",
+                "message": "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>Confirmación Nodo Alpha</title><style>body{margin:0;padding:0;background-color:#000000;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif}.wrapper{background-color:#000000;width:100%;padding:40px 0}.container{max-width:600px;margin:0 auto;background-color:#0a0a0a;border:1px solid #222;border-radius:8px;padding:40px;text-align:center;box-shadow:0 0 50px rgba(255,255,255,0.05)}.logo-area{margin-bottom:40px;border-bottom:1px solid #222;padding-bottom:20px}.logo-text{font-family:'Times New Roman',serif;font-weight:bold;font-size:32px;letter-spacing:6px;color:#ffffff;text-transform:uppercase;display:inline-block}.check-icon{font-size:60px;color:#ffffff;margin-bottom:20px}h1{color:#ffffff;font-size:28px;font-weight:300;margin:0 0 20px 0;letter-spacing:1px}p{color:#999999;font-size:16px;line-height:1.6;margin-bottom:30px}.highlight{color:#ffffff;font-weight:bold}.footer{margin-top:40px;font-size:12px;color:#444444;text-transform:uppercase;letter-spacing:2px}</style></head><body><div class=\"wrapper\"><div class=\"container\"><div class=\"logo-area\"><span class=\"logo-text\">NODO ALPHA</span></div><div class=\"check-icon\">&#10003;</div><h1>Solicitud Recibida</h1><p>Gracias por contactarnos, {{ $json.nombre }}.</p><p>Nuestro equipo de expertos en IA está analizando tu caso (Sector: <span class=\"highlight\">{{ $json.sector }}</span>) para diseñar una estrategia personalizada.</p><p>Te contactaremos en breve.</p><div class=\"footer\">Designed by Nodo Alpha AI</div></div></div></body></html>",
+                "toEmail": "={{ $json.email }}",
+                "html": true
+            },
+            "name": "Gmail Cliente (ES)",
+            "type": "n8n-nodes-base.gmail",
+            "typeVersion": 1,
+            "position": [
+                1100,
+                350
+            ],
+            "credentials": {
+                "gmailOAuth2": {
+                    "id": "YOUR_GMAIL_CRED_ID",
+                    "name": "Gmail Account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "resource": "message",
+                "subject": "Confirmation - Nodo Alpha",
+                "message": "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>Nodo Alpha Confirmation</title><style>body{margin:0;padding:0;background-color:#000000;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif}.wrapper{background-color:#000000;width:100%;padding:40px 0}.container{max-width:600px;margin:0 auto;background-color:#0a0a0a;border:1px solid #222;border-radius:8px;padding:40px;text-align:center;box-shadow:0 0 50px rgba(255,255,255,0.05)}.logo-area{margin-bottom:40px;border-bottom:1px solid #222;padding-bottom:20px}.logo-text{font-family:'Times New Roman',serif;font-weight:bold;font-size:32px;letter-spacing:6px;color:#ffffff;text-transform:uppercase;display:inline-block}.check-icon{font-size:60px;color:#ffffff;margin-bottom:20px}h1{color:#ffffff;font-size:28px;font-weight:300;margin:0 0 20px 0;letter-spacing:1px}p{color:#999999;font-size:16px;line-height:1.6;margin-bottom:30px}.highlight{color:#ffffff;font-weight:bold}.footer{margin-top:40px;font-size:12px;color:#444444;text-transform:uppercase;letter-spacing:2px}</style></head><body><div class=\"wrapper\"><div class=\"container\"><div class=\"logo-area\"><span class=\"logo-text\">NODO ALPHA</span></div><div class=\"check-icon\">&#10003;</div><h1>Request Received</h1><p>Thank you for contacting us, {{ $json.nombre }}.</p><p>Our AI expert team is analyzing your case (Sector: <span class=\"highlight\">{{ $json.sector }}</span>) to design a custom strategy.</p><p>We will contact you shortly.</p><div class=\"footer\">Designed by Nodo Alpha AI</div></div></div></body></html>",
+                "toEmail": "={{ $json.email }}",
+                "html": true
+            },
+            "name": "Gmail Cliente (EN)",
+            "type": "n8n-nodes-base.gmail",
+            "typeVersion": 1,
+            "position": [
+                1100,
+                550
+            ],
+            "credentials": {
+                "gmailOAuth2": {
+                    "id": "YOUR_GMAIL_CRED_ID",
+                    "name": "Gmail Account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "respondWith": "json",
+                "responseBody": "{\n  \"success\": true,\n  \"message\": \"Lead procesado\"\n}",
+                "options": {}
+            },
+            "name": "Respond to Webhook",
+            "type": "n8n-nodes-base.respondToWebhook",
+            "typeVersion": 1,
+            "position": [
+                1350,
+                450
+            ]
+        }
+    ],
+    "connections": {
+        "Webhook": {
+            "main": [
+                [
+                    {
+                        "node": "Extract Full Data",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Extract Full Data": {
+            "main": [
+                [
+                    {
+                        "node": "Google Sheets",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Google Sheets": {
+            "main": [
+                [
+                    {
+                        "node": "Gmail Admin (Full HTML)",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Switch Language",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Gmail Admin (Full HTML)": {
+            "main": [
+                [
+                    {
+                        "node": "Respond to Webhook",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Switch Language": {
+            "main": [
+                [
+                    {
+                        "node": "Gmail Cliente (ES)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Gmail Cliente (EN)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Gmail Cliente (ES)": {
+            "main": [
+                [
+                    {
+                        "node": "Respond to Webhook",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Gmail Cliente (EN)": {
+            "main": [
+                [
+                    {
+                        "node": "Respond to Webhook",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "settings": {
+        "saveManualExecutions": true,
+        "saveExecutionProgress": true
+    }
+}

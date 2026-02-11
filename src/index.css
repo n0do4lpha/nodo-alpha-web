@@ -1,0 +1,34 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Light Mode (Wealthsimple Paper) */
+    --bg-paper: #FDFCFB;
+    --bg-surface: #F4F4F5;
+    --bg-background: #FFFFFF;
+    --col-primary: #000000;
+    --col-text: #181818;
+    --col-text-muted: #71717A;
+    --col-border: #E4E4E7;
+    --col-mistral: #FF5C00;
+  }
+
+  .dark {
+    /* Dark Mode (High Tech / Cinematic) */
+    --bg-paper: #09090b;
+    --bg-surface: #18181b;
+    --bg-background: #000000;
+    --col-primary: #FFFFFF;
+    --col-text: #E4E4E7;
+    --col-text-muted: #A1A1AA;
+    --col-border: #27272A;
+    --col-mistral: #FF5C00;
+    /* Keep orange as accent */
+  }
+
+  body {
+    @apply bg-paper text-text transition-colors duration-500;
+  }
+}
